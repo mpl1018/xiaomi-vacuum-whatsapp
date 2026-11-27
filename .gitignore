@@ -1,0 +1,14 @@
+node_modules/
+.DS_Store
+
+# Secretos y sesiones locales: nunca al repo
+.env
+.env.*
+.kv-local.json
+.xiaomi-login-qr.png
+
+# Estado de la CLI de Kapso y JSON generados por `kapso build`.
+# Llevan ids de tu proyecto (workflow, función, número) y se regeneran solos.
+.kapso/
+workflows/*/workflow.yaml
+workflows/*/definition.json
