@@ -41,7 +41,7 @@ function coerce(value) {
 
 const env = { ...readEnvFile(), KV: fileKV() };
 if (!env.XIAOMI_USER_ID) {
-  console.error(`No hay credenciales en ${ENV_PATH}. Ejecuta primero: npm run login`);
+  console.error(`No credentials in ${ENV_PATH}. Run npm run login first.`);
   process.exit(1);
 }
 

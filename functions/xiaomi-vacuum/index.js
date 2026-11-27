@@ -82,30 +82,30 @@ const ACTION = {
 };
 
 const STATUS_LABELS = {
-  1: "inactiva",
-  2: "cargando",
-  3: "cargando para continuar la limpieza",
-  4: "aspirando",
-  5: "en pausa",
-  6: "volviendo a la base",
-  7: "volviendo a lavar la mopa",
-  8: "en control remoto",
-  9: "cargada",
-  10: "creando el mapa",
-  11: "actualizando firmware",
-  12: "la estación está trabajando",
-  13: "recargando entre tareas",
-  14: "la estación está trabajando",
-  15: "con un error",
-  16: "aspirando y fregando",
-  17: "fregando",
-  18: "mapeo en pausa",
-  19: "vuelta a la base interrumpida",
-  20: "lavado de mopa interrumpido",
-  21: "volviendo a la base tras mapear",
-  22: "la estación está ayudando a limpiar",
-  23: "limpieza asistida terminada",
-  24: "volviendo a la base (limpieza asistida)",
+  1: "idle",
+  2: "charging",
+  3: "charging before it carries on cleaning",
+  4: "vacuuming",
+  5: "paused",
+  6: "heading back to the dock",
+  7: "heading back to wash the mop",
+  8: "under remote control",
+  9: "fully charged",
+  10: "building the map",
+  11: "updating its firmware",
+  12: "waiting while the station works",
+  13: "recharging between tasks",
+  14: "waiting while the station works",
+  15: "in an error state",
+  16: "vacuuming and mopping",
+  17: "mopping",
+  18: "paused while mapping",
+  19: "stopped on its way to the dock",
+  20: "stopped while washing the mop",
+  21: "heading back to the dock after mapping",
+  22: "being helped by the station",
+  23: "done with the assisted clean",
+  24: "heading back to the dock (assisted clean)",
 };
 
 // Statuses in which the robot is actively cleaning.
@@ -113,16 +113,16 @@ const CLEANING_STATUSES = new Set([4, 16, 17]);
 const PAUSED_STATUSES = new Set([5]);
 
 const SUCTION = { silent: 1, standard: 2, strong: 3, max: 4 };
-const SUCTION_LABELS = { 1: "silencioso", 2: "estándar", 3: "fuerte", 4: "máximo" };
+const SUCTION_LABELS = { 1: "quiet", 2: "standard", 3: "strong", 4: "max" };
 
 const WATER = { off: 0, low: 1, medium: 2, high: 3 };
-const WATER_LABELS = { 0: "sin agua", 1: "bajo", 2: "medio", 3: "alto" };
+const WATER_LABELS = { 0: "off", 1: "low", 2: "medium", 3: "high" };
 
 const CLEAN_TYPE_LABELS = {
-  1: "solo aspirar",
-  2: "solo fregar",
-  3: "aspirar y fregar",
-  4: "aspirar y después fregar",
+  1: "vacuum only",
+  2: "mop only",
+  3: "vacuum and mop",
+  4: "vacuum, then mop",
 };
 
 const CLEAN_MODE_ACTIONS = {
@@ -136,32 +136,33 @@ const CLEAN_MODE_ACTIONS = {
 const CLEAN_MODE_TYPES = { vacuum: 1, mop: 2, vacuum_and_mop: 3, vacuum_then_mop: 4 };
 
 const CLEAN_MODE_LABELS = {
-  vacuum: "solo aspirar",
-  mop: "solo fregar",
-  vacuum_and_mop: "aspirar y fregar",
-  vacuum_then_mop: "aspirar y después fregar",
+  vacuum: "vacuum only",
+  mop: "mop only",
+  vacuum_and_mop: "vacuum and mop",
+  vacuum_then_mop: "vacuum, then mop",
 };
 
-const CHARGING_LABELS = { 1: "cargando", 2: "sin cargar", 3: "no se puede cargar" };
+const CHARGING_LABELS = { 1: "charging", 2: "not charging", 3: "can't charge" };
 
 // Fault codes (2.3 / 2.66) confirmed on this robot. Unknown codes are reported raw.
 const FAULT_LABELS = {
-  210005: "no pudo llegar a la habitación",
+  210005: "couldn't reach the room",
 };
 
-// Rooms as named in the robot map (room-information 2.16) → names people use for them.
-// Lookups ignore case, accents, spaces and articles ("el baño 2" = "bano2"), and the
-// map names themselves always work ("bathroom 1" = "Bathroom1"). "baño" alone is
-// ambiguous on purpose so the agent asks which one; "baños" means both.
+// Rooms as named in the robot map (room-information 2.16), with the Spanish names
+// people use for them. Xiaomi names rooms in English by default. Lookups ignore case,
+// accents, spaces and articles ("el baño 2" = "bano2"), and the map names always work
+// ("bathroom 1" = "Bathroom1"). "baño" alone is ambiguous on purpose so the agent asks
+// which one; "baños" / "bathrooms" means both.
 const ROOM_ALIASES = {
-  Kitchen: { es: "cocina", aliases: ["cocina"] },
-  "Living room": { es: "salón", aliases: ["salón", "sala", "sala de estar", "living"] },
-  Corridor: { es: "pasillo", aliases: ["pasillo", "hall"] },
-  Bedroom: { es: "habitación", aliases: ["habitación", "dormitorio", "cuarto"] },
-  "Reception room": { es: "recepción", aliases: ["recepción", "reception", "recibidor", "entrada"] },
-  Bathroom: { es: "baño 1", aliases: ["baño 1", "baño uno", "primer baño"] },
-  Bathroom1: { es: "baño 2", aliases: ["baño 2", "baño dos", "segundo baño"] },
-  "Fitness room": { es: "gimnasio", aliases: ["gimnasio", "gym", "fitness"] },
+  Kitchen: { spanish: "cocina", aliases: ["cocina"] },
+  "Living room": { spanish: "salón", aliases: ["salón", "sala", "sala de estar", "living"] },
+  Corridor: { spanish: "pasillo", aliases: ["pasillo", "hall"] },
+  Bedroom: { spanish: "habitación", aliases: ["habitación", "dormitorio", "cuarto"] },
+  "Reception room": { spanish: "recepción", aliases: ["recepción", "reception", "recibidor", "entrada"] },
+  Bathroom: { spanish: "baño 1", aliases: ["baño 1", "baño uno", "primer baño"] },
+  Bathroom1: { spanish: "baño 2", aliases: ["baño 2", "baño dos", "segundo baño"] },
+  "Fitness room": { spanish: "gimnasio", aliases: ["gimnasio", "gym", "fitness"] },
 };
 
 // Names that cover several rooms at once.
@@ -175,12 +176,12 @@ const AMBIGUOUS_ROOMS = {
 };
 
 const MIOT_ERRORS = {
-  "-704042011": "la aspiradora está desconectada de la nube (¿sin WiFi o apagada?)",
-  "-704040002": "esta función no existe en este modelo",
-  "-704040003": "esta propiedad no se puede escribir",
-  "-704220043": "valor no válido para esta propiedad",
-  "-704053036": "la aspiradora no ha respondido a tiempo",
-  "-704083036": "la aspiradora no ha respondido a tiempo",
+  "-704042011": "the vacuum is offline (no Wi-Fi, or switched off?)",
+  "-704040002": "this model doesn't support that",
+  "-704040003": "that property is read-only",
+  "-704220043": "that value isn't valid for this property",
+  "-704053036": "the vacuum didn't answer in time",
+  "-704083036": "the vacuum didn't answer in time",
 };
 
 // ---------------------------------------------------------------------------
@@ -205,8 +206,8 @@ async function handler(request, env) {
         ok: false,
         error: "unauthorized",
         summary:
-          "Este número no está autorizado para controlar la aspiradora. " +
-          "No reveles detalles de la aspiradora y no vuelvas a intentarlo.",
+          "This number isn't allowed to control the vacuum. " +
+          "Don't share any details about the vacuum and don't try again.",
       });
     }
   }
@@ -218,7 +219,7 @@ async function handler(request, env) {
     return jsonResponse({
       ok: false,
       error: error.code || "error",
-      summary: error.userMessage || `Error inesperado: ${error.message}`,
+      summary: error.userMessage || `Unexpected error: ${error.message}`,
       details: error.details,
     });
   }
@@ -268,19 +269,19 @@ async function runCommand(input, env, { allowRaw = false } = {}) {
       return vacuum.start(input);
     case "pause":
       await vacuum.action(ACTION.pauseSweeping);
-      return { summary: "Limpieza en pausa." };
+      return { summary: "Cleaning paused." };
     case "resume":
       await vacuum.action(ACTION.continueSweep);
-      return { summary: "Limpieza reanudada." };
+      return { summary: "Cleaning resumed." };
     case "stop":
       await vacuum.action(ACTION.stopSweeping);
-      return { summary: "Limpieza detenida. La aspiradora se queda donde está." };
+      return { summary: "Cleaning stopped. The vacuum stays where it is." };
     case "dock":
       await vacuum.action(ACTION.stopAndGoCharge);
-      return { summary: "Volviendo a la base de carga." };
+      return { summary: "Heading back to the dock." };
     case "locate":
       await vacuum.action(ACTION.identify);
-      return { summary: "La aspiradora está emitiendo un sonido para que la encuentres." };
+      return { summary: "The vacuum is playing a sound so you can find it." };
     case "set_suction":
       return vacuum.setSuction(input.suction);
     case "set_water":
@@ -289,19 +290,19 @@ async function runCommand(input, env, { allowRaw = false } = {}) {
       return vacuum.setVolume(input.volume);
     case "empty_dustbin":
       await vacuum.action(ACTION.startDustArrest);
-      return { summary: "Vaciando el depósito de polvo en la estación." };
+      return { summary: "Emptying the dust bin at the station." };
     case "wash_mop":
       await vacuum.action(ACTION.startMopWash);
-      return { summary: "Lavando la mopa en la estación." };
+      return { summary: "Washing the mop at the station." };
     case "list_rooms":
       return vacuum.listRooms();
     case "clean_rooms":
       return vacuum.cleanRooms(input);
     case "raw":
-      if (!allowRaw) throw userError("forbidden", "El comando raw solo está disponible desde la CLI.");
+      if (!allowRaw) throw userError("forbidden", "The raw command is only available from the CLI.");
       return vacuum.raw(input);
     default:
-      throw userError("unknown_command", `Comando desconocido: ${command}`);
+      throw userError("unknown_command", `Unknown command: ${command}`);
   }
 }
 
@@ -328,7 +329,7 @@ class Vacuum {
       params: [{ did: this.did, siid, piid, value }],
     });
     const result = Array.isArray(response.result) ? response.result[0] : response.result;
-    assertMiotOk(result?.code, `escribir ${siid}.${piid}`);
+    assertMiotOk(result?.code, `write ${siid}.${piid}`);
     return result;
   }
 
@@ -336,7 +337,7 @@ class Vacuum {
     const response = await this.cloud.call("/miotspec/action", {
       params: { did: this.did, siid, aiid, in: args },
     });
-    assertMiotOk(response.result?.code, `acción ${siid}.${aiid}`);
+    assertMiotOk(response.result?.code, `run action ${siid}.${aiid}`);
     return response.result;
   }
 
@@ -352,12 +353,12 @@ class Vacuum {
     if (values.every((value) => value === undefined)) {
       throw userError(
         "offline",
-        "No he podido leer el estado: la aspiradora parece desconectada de la nube de Xiaomi.",
+        "Couldn't read the status: the vacuum seems to be offline from the Xiaomi cloud.",
       );
     }
 
     const data = {
-      status: STATUS_LABELS[v.status] || `estado ${v.status}`,
+      status: STATUS_LABELS[v.status] || `in status ${v.status}`,
       status_code: v.status,
       battery_percent: v.battery,
       charging: CHARGING_LABELS[v.chargingState],
@@ -379,33 +380,33 @@ class Vacuum {
       volume: v.volume,
     };
 
-    const parts = [`La aspiradora está ${data.status}`];
-    if (data.battery_percent !== undefined) parts.push(`batería al ${data.battery_percent}%`);
+    const parts = [`The vacuum is ${data.status}`];
+    if (data.battery_percent !== undefined) parts.push(`battery at ${data.battery_percent}%`);
     if (CLEANING_STATUSES.has(v.status) && data.cleaning_progress_percent !== undefined) {
-      parts.push(`progreso ${data.cleaning_progress_percent}%`);
+      parts.push(`${data.cleaning_progress_percent}% done`);
     }
-    if (data.suction) parts.push(`succión ${data.suction}`);
+    if (data.suction) parts.push(`${data.suction} suction`);
     const warnings = [];
     if (data.fault_code) {
-      const what = data.fault || `aviso con código ${data.fault_code}`;
-      const when = typeof data.fault_minutes_ago === "number" ? ` (hace ${formatMinutes(data.fault_minutes_ago)})` : "";
-      warnings.push(`último aviso: ${what}${when}`);
+      const what = data.fault || `warning code ${data.fault_code}`;
+      const when = typeof data.fault_minutes_ago === "number" ? ` (${formatMinutes(data.fault_minutes_ago)} ago)` : "";
+      warnings.push(`last warning: ${what}${when}`);
     }
-    if (data.sewage_tank_full) warnings.push("el depósito de agua sucia está lleno");
-    if (data.clean_water_tank_empty) warnings.push("el depósito de agua limpia está vacío");
+    if (data.sewage_tank_full) warnings.push("the dirty water tank is full");
+    if (data.clean_water_tank_empty) warnings.push("the clean water tank is empty");
     for (const [key, label] of [
-      ["mop_life_percent", "la mopa"],
-      ["main_brush_life_percent", "el cepillo principal"],
-      ["side_brush_life_percent", "el cepillo lateral"],
-      ["filter_life_percent", "el filtro"],
+      ["mop_life_percent", "the mop"],
+      ["main_brush_life_percent", "the main brush"],
+      ["side_brush_life_percent", "the side brush"],
+      ["filter_life_percent", "the filter"],
     ]) {
       if (typeof data[key] === "number" && data[key] <= 10) {
-        warnings.push(`conviene cambiar ${label} (${data[key]}%)`);
+        warnings.push(`${label} is due for a replacement (${data[key]}%)`);
       }
     }
 
     let summary = parts.join(", ") + ".";
-    if (warnings.length) summary += ` Avisos: ${warnings.join("; ")}.`;
+    if (warnings.length) summary += ` Warnings: ${warnings.join("; ")}.`;
     return { summary, data };
   }
 
@@ -413,22 +414,22 @@ class Vacuum {
     const notes = [];
     if (suction !== undefined && suction !== null && suction !== "") {
       await this.setSuction(suction);
-      notes.push(`succión ${SUCTION_LABELS[SUCTION[suction]]}`);
+      notes.push(`${SUCTION_LABELS[SUCTION[suction]]} suction`);
     }
     if (water !== undefined && water !== null && water !== "") {
       await this.setWater(water);
-      notes.push(`agua ${WATER_LABELS[WATER[water]]}`);
+      notes.push(`${WATER_LABELS[WATER[water]]} water`);
     }
 
     if (!cleanMode) {
       const [status] = await this.getProps([PROP.status]);
       if (PAUSED_STATUSES.has(status)) {
         await this.action(ACTION.continueSweep);
-        return { summary: withNotes("Limpieza reanudada desde donde se quedó", notes) };
+        return { summary: withNotes("Picked the clean back up where it left off", notes) };
       }
       await this.action(ACTION.startSweep);
       return {
-        summary: withNotes("Limpieza completa iniciada con la configuración actual de la app", notes),
+        summary: withNotes("Started a full clean with the app's current settings", notes),
       };
     }
 
@@ -436,38 +437,38 @@ class Vacuum {
     if (!action) {
       throw userError(
         "invalid_clean_mode",
-        `Modo de limpieza no válido: ${cleanMode}. Usa vacuum, mop, vacuum_and_mop o vacuum_then_mop.`,
+        `Invalid clean mode: ${cleanMode}. Use vacuum, mop, vacuum_and_mop or vacuum_then_mop.`,
       );
     }
     await this.action(action);
-    return { summary: withNotes(`Limpieza iniciada (${CLEAN_MODE_LABELS[cleanMode]})`, notes) };
+    return { summary: withNotes(`Started cleaning (${CLEAN_MODE_LABELS[cleanMode]})`, notes) };
   }
 
   async setSuction(level) {
     const value = SUCTION[level];
     if (value === undefined) {
-      throw userError("invalid_suction", `Nivel de succión no válido: ${level}. Usa silent, standard, strong o max.`);
+      throw userError("invalid_suction", `Invalid suction level: ${level}. Use silent, standard, strong or max.`);
     }
     await this.setProp(PROP.suction, value);
-    return { summary: `Succión cambiada a ${SUCTION_LABELS[value]}.` };
+    return { summary: `Suction set to ${SUCTION_LABELS[value]}.` };
   }
 
   async setWater(level) {
     const value = WATER[level];
     if (value === undefined) {
-      throw userError("invalid_water", `Nivel de agua no válido: ${level}. Usa off, low, medium o high.`);
+      throw userError("invalid_water", `Invalid water level: ${level}. Use off, low, medium or high.`);
     }
     await this.setProp(PROP.water, value);
-    return { summary: `Nivel de agua de la mopa cambiado a ${WATER_LABELS[value]}.` };
+    return { summary: `Mop water set to ${WATER_LABELS[value]}.` };
   }
 
   async setVolume(volume) {
     const value = Math.round(Number(volume));
     if (!Number.isFinite(value) || value < 0 || value > 100) {
-      throw userError("invalid_volume", "El volumen debe ser un número entre 0 y 100.");
+      throw userError("invalid_volume", "Volume has to be a number from 0 to 100.");
     }
     await this.setProp(PROP.volume, value);
-    return { summary: `Volumen de voz cambiado a ${value}.` };
+    return { summary: `Voice volume set to ${value}.` };
   }
 
   async readRooms() {
@@ -482,17 +483,14 @@ class Vacuum {
     }
     const rooms = Array.isArray(parsed?.rooms) ? parsed.rooms : [];
     if (!rooms.length) {
-      throw userError("no_rooms", "La aspiradora no ha devuelto las habitaciones del mapa.");
+      throw userError("no_rooms", "The vacuum didn't return any rooms from its map.");
     }
     return rooms.map((room) => ({ id: room.id, name: room.name || "", label: roomLabel(room) }));
   }
 
   async listRooms() {
     const rooms = await this.readRooms();
-    const described = rooms.map((room) =>
-      room.name && room.name !== room.label ? `${room.label} (${room.name})` : room.label,
-    );
-    return { summary: `Habitaciones: ${described.join(", ")}.`, data: { rooms } };
+    return { summary: `Rooms: ${rooms.map(describeRoom).join(", ")}.`, data: { rooms } };
   }
 
   // start-vacuum-room-sweep (2.16) takes vacuum-room-ids as a plain `in` value: a CSV
@@ -504,22 +502,22 @@ class Vacuum {
     const { clean_mode: cleanMode, suction, water, dry_run: dryRun } = input;
     const requested = [...toList(input.rooms), ...toList(input.room_ids)];
     if (!requested.length) {
-      throw userError("no_rooms_requested", "Indica qué habitaciones quieres limpiar.");
+      throw userError("no_rooms_requested", "Say which rooms to clean.");
     }
     if (cleanMode && CLEAN_MODE_TYPES[cleanMode] === undefined) {
       throw userError(
         "invalid_clean_mode",
-        `Modo de limpieza no válido: ${cleanMode}. Usa vacuum, mop, vacuum_and_mop o vacuum_then_mop.`,
+        `Invalid clean mode: ${cleanMode}. Use vacuum, mop, vacuum_and_mop or vacuum_then_mop.`,
       );
     }
 
     const selected = resolveRooms(requested, await this.readRooms());
     const ids = selected.map((room) => room.id);
     const labels = selected.map((room) => room.label);
-    if (!ids.length) throw userError("no_rooms_requested", "Indica qué habitaciones quieres limpiar.");
+    if (!ids.length) throw userError("no_rooms_requested", "Say which rooms to clean.");
 
     if (dryRun) {
-      return { summary: `Se limpiaría: ${labels.join(", ")}.`, data: { room_ids: ids, rooms: selected } };
+      return { summary: `Would clean: ${labels.join(", ")}.`, data: { room_ids: ids, rooms: selected } };
     }
 
     const notes = [];
@@ -529,16 +527,16 @@ class Vacuum {
     }
     if (suction !== undefined && suction !== null && suction !== "") {
       await this.setSuction(suction);
-      notes.push(`succión ${SUCTION_LABELS[SUCTION[suction]]}`);
+      notes.push(`${SUCTION_LABELS[SUCTION[suction]]} suction`);
     }
     if (water !== undefined && water !== null && water !== "") {
       await this.setWater(water);
-      notes.push(`agua ${WATER_LABELS[WATER[water]]}`);
+      notes.push(`${WATER_LABELS[WATER[water]]} water`);
     }
 
     await this.action(ACTION.startRoomSweep, [ids.join(",")]);
     return {
-      summary: withNotes(`Limpiando: ${labels.join(", ")}`, notes),
+      summary: withNotes(`Cleaning: ${labels.join(", ")}`, notes),
       data: { room_ids: ids, rooms: selected },
     };
   }
@@ -551,13 +549,13 @@ class Vacuum {
     }
     if (op === "set") {
       const result = await this.setProp({ siid: Number(siid), piid: Number(piid) }, value);
-      return { summary: `Escrito ${siid}.${piid}`, data: result };
+      return { summary: `Wrote ${siid}.${piid}`, data: result };
     }
     if (op === "action") {
       const result = await this.action({ siid: Number(siid), aiid: Number(aiid) }, args || []);
-      return { summary: `Acción ${siid}.${aiid} ejecutada`, data: result };
+      return { summary: `Ran action ${siid}.${aiid}`, data: result };
     }
-    throw userError("invalid_raw", "raw necesita op = get | set | action");
+    throw userError("invalid_raw", "raw needs op = get | set | action");
   }
 }
 
@@ -577,7 +575,13 @@ function normalizeRoomName(value) {
 }
 
 function roomLabel(room) {
-  return ROOM_ALIASES[room.name]?.es || room.name || `habitación sin nombre (id ${room.id})`;
+  return room.name || `unnamed room (id ${room.id})`;
+}
+
+// "Kitchen (cocina)": the map name plus its Spanish name, when there is one.
+function describeRoom(room) {
+  const spanish = ROOM_ALIASES[room.name]?.spanish;
+  return spanish ? `${roomLabel(room)} (${spanish})` : roomLabel(room);
 }
 
 // Turns names in Spanish or English (or numeric ids) into rooms of the current map.
@@ -609,7 +613,7 @@ function resolveRooms(requested, rooms) {
         const options = ambiguous.get(key).map((name) => byName.get(name)).filter(Boolean);
         throw userError(
           "ambiguous_room",
-          `"${ref}" puede ser ${options.map((room) => room.label).join(" o ")}. Pregunta cuál.`,
+          `"${ref}" could be ${options.map(describeRoom).join(" or ")}. Ask which one.`,
           { options: options.map(({ id, label }) => ({ id, label })) },
         );
       }
@@ -624,8 +628,8 @@ function resolveRooms(requested, rooms) {
   if (unknown.length) {
     throw userError(
       "unknown_room",
-      `No encuentro en el mapa: ${unknown.join(", ")}. Habitaciones disponibles: ${rooms
-        .map((room) => room.label)
+      `Not on the map: ${unknown.join(", ")}. Rooms available: ${rooms
+        .map(describeRoom)
         .join(", ")}.`,
     );
   }
@@ -646,7 +650,7 @@ function faultMinutesAgo(raw, nowMs = Date.now()) {
 function formatMinutes(minutes) {
   if (minutes < 60) return `${minutes} min`;
   if (minutes < 48 * 60) return `${Math.round(minutes / 60)} h`;
-  return `${Math.round(minutes / 1440)} días`;
+  return `${Math.round(minutes / 1440)} days`;
 }
 
 function withNotes(text, notes) {
@@ -657,7 +661,7 @@ function assertMiotOk(code, what) {
   // 0 = done, 1 = accepted and running asynchronously on the device.
   if (code === 0 || code === 1 || code === undefined) return;
   const known = MIOT_ERRORS[String(code)];
-  throw userError("miot_error", known ? `No se pudo ${what}: ${known}.` : `No se pudo ${what} (código ${code}).`, {
+  throw userError("miot_error", known ? `Couldn't ${what}: ${known}.` : `Couldn't ${what} (code ${code}).`, {
     code,
   });
 }
@@ -673,7 +677,7 @@ function userError(code, userMessage, details) {
 function configError(name) {
   return userError(
     "config",
-    `Falta el secreto ${name} en la función xiaomi-vacuum de Kapso. Ejecuta \`npm run login\` y copia los secretos.`,
+    `The xiaomi-vacuum Kapso function is missing the ${name} secret. Run \`npm run login\`, then \`npm run kapso -- secrets\`.`,
   );
 }
 
@@ -702,18 +706,18 @@ class XiaomiCloud {
     if (response.authError) {
       throw userError(
         "auth",
-        "La sesión de Xiaomi ha caducado y no se ha podido renovar. Ejecuta `npm run login` y actualiza los secretos en Kapso.",
+        "The Xiaomi session expired and couldn't be renewed. Run `npm run login`, then `npm run kapso -- secrets`.",
       );
     }
     if (!response.json) {
-      throw userError("bad_response", `Respuesta inesperada de la nube de Xiaomi (HTTP ${response.status}).`, {
+      throw userError("bad_response", `Unexpected response from the Xiaomi cloud (HTTP ${response.status}).`, {
         body: response.text?.slice(0, 300),
       });
     }
     if (response.json.code !== 0) {
       throw userError(
         "cloud_error",
-        `La nube de Xiaomi devolvió un error: ${response.json.message || response.json.code}.`,
+        `The Xiaomi cloud returned an error: ${response.json.message || response.json.code}.`,
         { code: response.json.code },
       );
     }
@@ -777,7 +781,7 @@ class XiaomiCloud {
     }
     throw userError(
       "auth",
-      "La sesión de Xiaomi ha caducado y no se ha podido renovar. Ejecuta `npm run login` y actualiza los secretos en Kapso.",
+      "The Xiaomi session expired and couldn't be renewed. Run `npm run login`, then `npm run kapso -- secrets`.",
       { reason: lastError?.message },
     );
   }
@@ -811,7 +815,7 @@ async function signedRequest(session, region, path, data) {
         userId: session.userId,
         yetAnotherServiceToken: session.serviceToken,
         serviceToken: session.serviceToken,
-        locale: "es_ES",
+        locale: "en_GB",
         timezone: "GMT+01:00",
         is_daylight: "0",
         dst_offset: "0",

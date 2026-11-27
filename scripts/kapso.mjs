@@ -23,7 +23,7 @@ const SECRET_NAMES = [
 const localEnv = readEnvFile();
 const apiKey = process.env.KAPSO_API_KEY || localEnv.KAPSO_API_KEY;
 if (!apiKey) {
-  console.error("Falta KAPSO_API_KEY (en el entorno o en .env.local). Créala en Kapso → API keys.");
+  console.error("KAPSO_API_KEY is missing (set it in your shell or in .env.local). Create one in Kapso → API keys.");
   process.exit(1);
 }
 
@@ -51,7 +51,7 @@ async function findFunction() {
   const response = await api("GET", "/functions?per_page=100");
   const list = Array.isArray(response) ? response : response?.data || [];
   const fn = list.find((item) => item.slug === FUNCTION_SLUG);
-  if (!fn) throw new Error(`No existe la función "${FUNCTION_SLUG}" en Kapso. Ejecuta primero \`kapso push\`.`);
+  if (!fn) throw new Error(`There is no "${FUNCTION_SLUG}" function in Kapso yet. Run \`kapso push\` first.`);
   return fn;
 }
 
@@ -64,14 +64,14 @@ async function syncSecrets() {
   for (const name of SECRET_NAMES) {
     const value = localEnv[name];
     if (!value) {
-      console.log(`  ⚠️  ${name}: vacío en .env.local, no se sube`);
+      console.log(`  ⚠️  ${name}: empty in .env.local, skipped`);
       continue;
     }
     if (names.has(name)) await api("DELETE", `/functions/${fn.id}/secrets/${name}`);
     await api("POST", `/functions/${fn.id}/secrets`, { secret: { name, value } });
     console.log(`  ✓ ${name}`);
   }
-  console.log(`Secretos de "${FUNCTION_SLUG}" actualizados.`);
+  console.log(`Secrets of "${FUNCTION_SLUG}" updated.`);
 }
 
 function parseInput(args) {
@@ -95,7 +95,7 @@ async function invoke(args) {
   const started = Date.now();
   const result = await api("POST", `/functions/${fn.id}/invoke`, parseInput(args));
   const payload = result?.data && !("ok" in result) ? result.data : result;
-  console.log(`(${Date.now() - started} ms desde Kapso/Cloudflare)`);
+  console.log(`(${Date.now() - started} ms via Kapso/Cloudflare)`);
   console.log(payload?.summary ?? JSON.stringify(payload, null, 2));
   if (payload?.data || payload?.details) console.log(JSON.stringify(payload.data ?? payload.details, null, 2));
   process.exitCode = payload?.ok === false ? 1 : 0;
@@ -106,7 +106,7 @@ try {
   if (subcommand === "secrets") await syncSecrets();
   else if (subcommand === "invoke") await invoke(args);
   else {
-    console.error("Uso: npm run kapso -- secrets | invoke <command> [--clave valor]");
+    console.error("Usage: npm run kapso -- secrets | invoke <command> [--key value]");
     process.exitCode = 1;
   }
 } catch (error) {

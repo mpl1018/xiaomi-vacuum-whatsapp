@@ -1,8 +1,8 @@
 {
-  "name": "aspiradora-whatsapp",
+  "name": "xiaomi-vacuum-whatsapp",
   "private": true,
   "type": "module",
-  "description": "WhatsApp control for a Xiaomi S40 Pro robot vacuum via Kapso workflows and the Xiaomi Cloud MIoT API",
+  "description": "Control a Xiaomi S40 Pro robot vacuum over WhatsApp (text or voice notes) with Kapso, no server needed",
   "scripts": {
     "login": "node scripts/login.mjs",
     "vacuum": "node scripts/vacuum.mjs",

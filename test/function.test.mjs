@@ -203,10 +203,10 @@ test("status reads the spec properties and summarises them in Spanish", async ()
   });
   const result = await invoke(fn, ENV, flowCall({ command: "status" }));
   assert.equal(result.ok, true);
-  assert.match(result.summary, /cargando, batería al 87%, succión fuerte/);
-  assert.match(result.summary, /depósito de agua sucia está lleno/);
-  assert.match(result.summary, /cepillo lateral \(7%\)/);
-  assert.equal(result.data.water_level, "medio");
+  assert.match(result.summary, /charging, battery at 87%, strong suction/);
+  assert.match(result.summary, /dirty water tank is full/);
+  assert.match(result.summary, /side brush is due for a replacement \(7%\)/);
+  assert.equal(result.data.water_level, "medium");
   assert.equal(calls.length, 1);
   assert.equal(calls[0].path, "/miotspec/prop/get");
   assert.ok(calls[0].data.params.every((p) => p.did === ENV.VACUUM_DID));
@@ -223,7 +223,7 @@ test("start with suction sets the property before starting the chosen mode", asy
       ["/miotspec/action", { did: ENV.VACUUM_DID, siid: 2, aiid: 4, in: [] }],
     ],
   );
-  assert.match(result.summary, /solo aspirar.*succión máximo/);
+  assert.match(result.summary, /vacuum only.*max suction/);
 });
 
 test("start while paused resumes instead of restarting", async () => {
@@ -231,7 +231,7 @@ test("start while paused resumes instead of restarting", async () => {
   const result = await invoke(fn, ENV, flowCall({ command: "start" }));
   assert.equal(result.ok, true);
   assert.deepEqual(calls[1].data.params, { did: ENV.VACUUM_DID, siid: 2, aiid: 8, in: [] });
-  assert.match(result.summary, /reanudada/);
+  assert.match(result.summary, /where it left off/);
 });
 
 test("simple actions map to the right siid/aiid", async () => {
@@ -279,7 +279,7 @@ test("clean_rooms sets the mode and sends room ids as a plain CSV input", async 
   );
   assert.deepEqual(calls[1].data.params, [{ did: ENV.VACUUM_DID, siid: 2, piid: 4, value: 1 }]);
   assert.deepEqual(calls[2].data.params, { did: ENV.VACUUM_DID, siid: 2, aiid: 16, in: ["6,9"] });
-  assert.equal(result.summary, "Limpiando: cocina, pasillo (solo aspirar).");
+  assert.equal(result.summary, "Cleaning: Kitchen, Corridor (vacuum only).");
 });
 
 test("every room resolves by its Spanish and English name", async () => {
@@ -311,11 +311,11 @@ test("room groups, duplicates, ambiguity and unknown rooms", async () => {
 
   const ambiguous = await run(["baño"]);
   assert.equal(ambiguous.error, "ambiguous_room");
-  assert.match(ambiguous.summary, /baño 1 o baño 2/);
+  assert.match(ambiguous.summary, /Bathroom \(baño 1\) or Bathroom1 \(baño 2\)/);
 
   const unknown = await run(["terraza"]);
   assert.equal(unknown.error, "unknown_room");
-  assert.match(unknown.summary, /terraza.*cocina/);
+  assert.match(unknown.summary, /terraza.*Kitchen \(cocina\)/);
 
   // dry runs and failed lookups never start the robot
   assert.ok(calls.every((c) => c.path === "/miotspec/prop/get"));
@@ -338,8 +338,8 @@ test("status explains known faults and how long ago they happened", async () => 
     }),
   });
   const result = await invoke(fn, ENV, flowCall({ command: "status" }));
-  assert.match(result.summary, /último aviso: no pudo llegar a la habitación \(hace 5 min\)/);
-  assert.equal(result.data.fault, "no pudo llegar a la habitación");
+  assert.match(result.summary, /last warning: couldn't reach the room \(5 min ago\)/);
+  assert.equal(result.data.fault, "couldn't reach the room");
 });
 
 test("invalid arguments are rejected before calling the cloud", async () => {
@@ -357,7 +357,7 @@ test("device errors become friendly messages", async () => {
   });
   const result = await invoke(fn, ENV, flowCall({ command: "dock" }));
   assert.equal(result.ok, false);
-  assert.match(result.summary, /desconectada de la nube/);
+  assert.match(result.summary, /offline/);
 });
 
 test("missing secrets produce a setup hint", async () => {

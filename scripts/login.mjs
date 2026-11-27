@@ -51,7 +51,7 @@ async function requestQrLogin(deviceId) {
     _hasLogo: "false",
     sid: "xiaomiio",
     serviceParam: "",
-    _locale: "es_ES",
+    _locale: "en_GB",
     _dc: String(Date.now()),
   });
   const response = await fetch(`https://account.xiaomi.com/longPolling/loginUrl?${params}`, {
@@ -62,7 +62,7 @@ async function requestQrLogin(deviceId) {
   });
   const json = fn.parseJson(await response.text());
   if (!response.ok || !json?.qr || !json?.lp) {
-    throw new Error(`No se pudo pedir el QR de login (HTTP ${response.status}): ${JSON.stringify(json)}`);
+    throw new Error(`Couldn't get a login QR code (HTTP ${response.status}): ${JSON.stringify(json)}`);
   }
   return json;
 }
@@ -70,15 +70,15 @@ async function requestQrLogin(deviceId) {
 async function showQr(qrUrl, loginUrl) {
   const image = await fetch(qrUrl);
   writeFileSync(QR_PATH, Buffer.from(await image.arrayBuffer()));
-  console.log("\n1) Abre la app Xiaomi Home en el móvil → escanear (icono + arriba a la derecha → Escanear)");
-  console.log(`2) Escanea el QR que se acaba de abrir: ${QR_PATH}`);
-  console.log(`   Si no se abre, ábrelo tú o visita esta URL: ${loginUrl}\n`);
+  console.log("\n1) Open the Xiaomi Home app on your phone and tap + (top right) → Scan");
+  console.log(`2) Scan the QR code that just opened: ${QR_PATH}`);
+  console.log(`   If it didn't open, open that file yourself or visit: ${loginUrl}\n`);
   if (process.platform === "darwin") execFile("open", [QR_PATH], () => {});
 }
 
 async function waitForScan(longPollingUrl, timeoutSeconds) {
   const deadline = Date.now() + (Number(timeoutSeconds) || 300) * 1000;
-  process.stdout.write("Esperando a que escanees el QR");
+  process.stdout.write("Waiting for you to scan the QR code");
   while (Date.now() < deadline) {
     try {
       const response = await fetch(longPollingUrl, {
@@ -99,19 +99,19 @@ async function waitForScan(longPollingUrl, timeoutSeconds) {
     }
     process.stdout.write(".");
   }
-  throw new Error("El QR ha caducado. Vuelve a ejecutar `npm run login`.");
+  throw new Error("The QR code expired. Run `npm run login` again.");
 }
 
 async function api(session, region, apiPath, data) {
   const response = await fn.signedRequest(session, region, apiPath, data);
-  if (response.authError) throw new Error(`Error de autenticación en ${region}${apiPath}`);
+  if (response.authError) throw new Error(`Authentication error on ${region}${apiPath}`);
   return response.json;
 }
 
 async function findDevices(session, regions) {
   const found = [];
   for (const region of regions) {
-    process.stdout.write(`Buscando dispositivos en la región "${region}"… `);
+    process.stdout.write(`Looking for devices in region "${region}"… `);
     try {
       const homes = await api(session, region, "/v2/homeroom/gethome", {
         fg: true,
@@ -135,7 +135,7 @@ async function findDevices(session, regions) {
           count += 1;
         }
       }
-      console.log(`${count} dispositivo(s)`);
+      console.log(`${count} device(s)`);
     } catch (error) {
       console.log(`error (${error.message})`);
     }
@@ -159,7 +159,7 @@ async function main() {
     serviceToken,
     passToken: login.passToken,
   };
-  console.log(`Sesión iniciada como usuario ${session.userId}.\n`);
+  console.log(`Signed in as user ${session.userId}.\n`);
 
   const regions = args.region ? [String(args.region)] : REGIONS;
   const devices = await findDevices(session, regions);
@@ -167,17 +167,17 @@ async function main() {
 
   console.log("");
   for (const d of devices) {
-    console.log(`  ${d.model === fn.MODEL ? "★" : " "} ${d.name} — ${d.model} — did ${d.did} — región ${d.region}`);
+    console.log(`  ${d.model === fn.MODEL ? "★" : " "} ${d.name} — ${d.model} — did ${d.did} — region ${d.region}`);
   }
 
   const vacuum = vacuums.find((d) => d.model === fn.MODEL) || vacuums[0];
   if (!vacuum) {
-    throw new Error("No he encontrado ninguna aspiradora en tu cuenta. ¿Está añadida en Xiaomi Home?");
+    throw new Error("No vacuum found on this account. Is it added in Xiaomi Home?");
   }
   if (vacuum.model !== fn.MODEL) {
-    console.warn(`\n⚠️  La aspiradora encontrada es ${vacuum.model}, no ${fn.MODEL}. El spec puede no coincidir.`);
+    console.warn(`\n⚠️  Found ${vacuum.model}, not ${fn.MODEL}. The spec may not match.`);
   }
-  console.log(`\nUsando: ${vacuum.name} (${vacuum.model}, did ${vacuum.did}, región ${vacuum.region})`);
+  console.log(`\nUsing: ${vacuum.name} (${vacuum.model}, did ${vacuum.did}, region ${vacuum.region})`);
 
   const values = {
     XIAOMI_USER_ID: session.userId,
@@ -195,17 +195,17 @@ async function main() {
   const result = await fn.runCommand({ command: "status" }, values).catch((error) => ({
     summary: `⚠️  ${error.userMessage || error.message}`,
   }));
-  console.log(`\nPrueba de estado: ${result.summary}`);
+  console.log(`\nStatus check: ${result.summary}`);
 
-  console.log(`\nSecretos guardados en ${ENV_PATH} (no se suben a git).`);
-  console.log("Cópialos en Kapso → Functions → xiaomi-vacuum → Secrets:\n");
+  console.log(`\nCredentials saved to ${ENV_PATH} (git ignores this file).`);
+  console.log("These become the secrets of the Kapso function (npm run kapso -- secrets):\n");
   for (const [key, value] of Object.entries(values)) {
     console.log(`  ${key.padEnd(22)} ${mask(value)}`);
   }
   if (!values.ALLOWED_PHONES) {
-    console.log("\n⚠️  ALLOWED_PHONES está vacío: añade tu número (p. ej. 34600111222) o nadie podrá usar la aspiradora.");
+    console.log("\n⚠️  ALLOWED_PHONES is empty: add your number (e.g. 34600111222) or nobody will be able to use the vacuum.");
   }
-  console.log("\nLos valores completos están en .env.local (`cat .env.local`).");
+  console.log("\nThe full values are in .env.local.");
 }
 
 main().catch((error) => {
